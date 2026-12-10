@@ -218,7 +218,8 @@ const islandIO = new IntersectionObserver(async ([e]) => {
     else { const meta = await fetch('assets/map/meta.json').then((r) => r.json()); $('#island-canvas').remove(); island = mod.createFlatIsland({ ...opts, meta }); }
   } catch (err) {
     console.error(err);
-    $('#island-stage').insertAdjacentHTML('beforeend', `<div class="island__fallback"><p>The 3D island couldn't load on this device.<br>Browse every stop in the tours below.</p></div>`);
+    const msg = location.protocol === 'file:' ? 'The 3D island runs on the live website.<br>Open the site online to fly around Jamaica.' : 'The 3D island couldn\'t load on this device.<br>Browse every stop in the tours below.';
+    $('#island-stage').insertAdjacentHTML('beforeend', `<div class="island__fallback"><p>${msg}</p></div>`);
   }
 }, { rootMargin: '400px' });
 islandIO.observe($('#island-stage'));

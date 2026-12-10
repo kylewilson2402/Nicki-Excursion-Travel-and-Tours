@@ -16,6 +16,14 @@
   <link rel="preload" href="assets/fonts/bungee-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/yellowtail-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/styles.css">
+  <script>
+    /* Safety net: never leave visitors stuck on the loader, even if the main script fails. */
+    setTimeout(function () {
+      var l = document.getElementById('loader');
+      if (l && !l.classList.contains('is-done')) { l.classList.add('is-done'); document.body.classList.add('is-ready'); }
+      document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('is-in'); });
+    }, 4500);
+  </script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"TravelAgency","name":"Nicki's Excursion Travel & Tours","telephone":"+1-876-455-2402","email":"Nicholcampbell5858@yahoo.com","areaServed":"Jamaica","description":"Private tours and transfers across Jamaica."}
   </script>
@@ -259,6 +267,6 @@
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="js/main.js"></script>
+  <script src="js/app.js" defer></script>
 </body>
 </html>
