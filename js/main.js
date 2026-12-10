@@ -230,9 +230,9 @@ const wall = [
   ['jet-car', 'The jet car, Ocho Rios coast'], ['horses-sea', 'Horseback ride into the sea'], ['group-ladies-1', 'Girls trip, Nicki style'],
   ['falls-couple', 'Waterfall date'], ['ricks-cafe', 'Rick\'s Café, Negril'], ['zipline', 'Ziplining through the canopy'],
   ['nine-miles', 'Nine Mile, Bob Marley\'s home'], ['raft-couple-2', 'Flags flying on the raft'], ['atv-1', 'ATV trail day'],
-  ['bob-mural-nicki', 'Nicki and guests at the Bob Marley mural'], ['welcome-family-2', 'Another happy landing'], ['scotchies', 'Jerk stop at Scotchies'],
+  ['bob-mural-nicki', 'Nichola and guests at the Bob Marley mural'], ['welcome-family-2', 'Another happy landing'], ['scotchies', 'Jerk stop at Scotchies'],
   ['horses-1', 'Riding in the hills'], ['bolt-mural-2', 'With the Usain Bolt mural'], ['falls-swing', 'Rope swing at the falls'],
-  ['rocklands', 'Rocklands Bird Sanctuary'], ['dinner-couple', 'Dinner by the water'], ['negril-sign', 'Negril!'], ['nicki-guests', 'Nicki and the crew'],
+  ['rocklands', 'Rocklands Bird Sanctuary'], ['dinner-couple', 'Dinner by the water'], ['negril-sign', 'Negril!'], ['nicki-guests', 'Nichola and the crew'],
 ];
 $('#masonry').innerHTML = wall.map(([f, c], i) => `<button type="button" data-lb="${i}" class="reveal"><img src="assets/photos/${f}-sm.webp" alt="${esc(c)}" loading="lazy"><span>${esc(c)}</span></button>`).join('');
 observeReveals($('#masonry'));

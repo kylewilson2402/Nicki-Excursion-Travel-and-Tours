@@ -584,7 +584,7 @@ export const PLACES = [
    {
     "src": "assets/photos/bob-mural-nicki.webp",
     "thumb": "assets/photos/bob-mural-nicki-sm.webp",
-    "caption": "Nicki (in red) with guests at a Bob Marley mural",
+    "caption": "Nichola (in red) with guests at a Bob Marley mural",
     "own": true
    },
    {
