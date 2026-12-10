@@ -66,6 +66,71 @@ if (!reduce) {
   }, { passive: true });
 }
 
+
+/* ---------------- tour videos (tap to watch with sound) ---------------- */
+const VIDEOS = [
+  { full: 'jetcar', preview: 'hero-jetcar', tag: 'Beach day', title: 'The jet car rolls into the sea' },
+  { full: 'raft-crew', preview: 'hero-raft', tag: 'River time', title: 'Life vests on, rafts waiting' },
+  { full: 'catamaran', preview: 'hero-catamaran', tag: 'Set sail', title: 'Catamaran on the north coast' },
+  { full: 'boardwalk', preview: 'boardwalk', tag: 'Sea views', title: 'Boardwalk out to the water' },
+  { full: 'raft-river', preview: 'hero-raft2', tag: 'The crew', title: 'Down to the bamboo rafts' },
+  { full: 'coconut-1', preview: 'coconut', tag: 'Fresh coconut', title: 'Coconut stop on the road' },
+  { full: 'coconut-2', preview: 'coconut-2', tag: 'Machete magic', title: 'The coconut man at work' },
+  { full: 'golf-day', preview: 'golf-day', tag: 'Tee time', title: 'A golf day by the sea' },
+  { full: 'golf-carts', preview: 'golf-carts', tag: 'Cart crew', title: 'Rolling out to the course' },
+];
+const playIcon = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+$('#reel-row').innerHTML = VIDEOS.map((v, i) => `<button type="button" class="reel" data-play="${i}" aria-label="Play video with sound: ${esc(v.title)}">
+  <video data-src="assets/video/${v.preview}.mp4" poster="assets/video/${v.preview}.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
+  <span class="sound-chip" aria-hidden="true">🔊 Tap for sound</span><span class="reel__play" aria-hidden="true">${playIcon}</span>
+  <figcaption><span>${esc(v.tag)}</span>${esc(v.title)}</figcaption></button>`).join('');
+
+const player = $('#player'), pv = $('video', player);
+let pIndex = 0, resumeList = [], pLastFocus = null;
+function loadVideo(i) {
+  pIndex = (i + VIDEOS.length) % VIDEOS.length;
+  const v = VIDEOS[pIndex];
+  pv.poster = `assets/video/full/${v.full}.jpg`;
+  pv.src = `assets/video/full/${v.full}.mp4`;
+  $('.player__tag', player).textContent = v.tag;
+  $('.player__title', player).textContent = v.title;
+  $('.player__count', player).textContent = `${pIndex + 1} / ${VIDEOS.length}`;
+  pv.muted = false; pv.volume = 1;
+  pv.play().catch(() => {});
+}
+function openPlayer(i) {
+  resumeList = $$('video').filter((x) => x !== pv && !x.paused);
+  resumeList.forEach((x) => x.pause());
+  pLastFocus = document.activeElement;
+  player.classList.add('is-open'); document.body.classList.add('is-locked');
+  loadVideo(i);
+  setTimeout(() => $('.player__close', player).focus(), 30);
+}
+function closePlayer() {
+  pv.pause(); pv.removeAttribute('src'); pv.load();
+  player.classList.remove('is-open'); document.body.classList.remove('is-locked');
+  if (!reduce) resumeList.forEach((x) => x.play().catch(() => {}));
+  pLastFocus?.focus?.();
+}
+document.addEventListener('click', (e) => { const t = e.target.closest('[data-play]'); if (t) openPlayer(+t.dataset.play); });
+document.addEventListener('keydown', (e) => {
+  const t = e.target.closest?.('.hero__reel[data-play]');
+  if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openPlayer(+t.dataset.play); }
+  if (!player.classList.contains('is-open')) return;
+  if (e.key === 'Escape') closePlayer();
+  if (e.key === 'ArrowRight') loadVideo(pIndex + 1);
+  if (e.key === 'ArrowLeft') loadVideo(pIndex - 1);
+  if (e.key === 'Tab') { const f = $$('button, video', player); if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f.at(-1).focus(); } else if (!e.shiftKey && document.activeElement === f.at(-1)) { e.preventDefault(); f[0].focus(); } }
+});
+$('.player__close', player).addEventListener('click', closePlayer);
+$('.player__nav--prev', player).addEventListener('click', () => loadVideo(pIndex - 1));
+$('.player__nav--next', player).addEventListener('click', () => loadVideo(pIndex + 1));
+player.addEventListener('click', (e) => { if (e.target === player) closePlayer(); });
+pv.addEventListener('ended', () => loadVideo(pIndex + 1));
+let px0 = null;
+player.addEventListener('touchstart', (e) => { px0 = e.touches[0].clientX; }, { passive: true });
+player.addEventListener('touchend', (e) => { if (px0 === null) return; const dx = e.changedTouches[0].clientX - px0; if (Math.abs(dx) > 60) loadVideo(pIndex + (dx < 0 ? 1 : -1)); px0 = null; });
+
 /* ---------------- lazy videos (play only when visible) ---------------- */
 const mobile = matchMedia('(max-width: 760px)');
 const vio = new IntersectionObserver((entries) => entries.forEach((e) => {
@@ -76,6 +141,7 @@ const vio = new IntersectionObserver((entries) => entries.forEach((e) => {
   } else v.pause();
 }), { rootMargin: '150px' });
 $$('video').forEach((v) => {
+  if (v.closest('#player')) return;
   if (v.closest('.hero__reels') && mobile.matches) { v.removeAttribute('autoplay'); v.dataset.src = v.getAttribute('src'); v.removeAttribute('src'); v.load(); return; }
   if (v.closest('.hero__mobile') && !mobile.matches) return;
   if (reduce) v.removeAttribute('autoplay');

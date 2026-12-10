@@ -57,10 +57,10 @@
   <main id="main">
     <!-- HERO -->
     <section class="hero" id="top" aria-label="Welcome">
-      <div class="hero__reels" aria-hidden="true">
-        <div class="hero__reel" data-speed="-0.06"><video src="assets/video/hero-jetcar.mp4" poster="assets/video/hero-jetcar.jpg" muted loop playsinline autoplay preload="metadata"></video></div>
-        <div class="hero__reel" data-speed="0.04"><video src="assets/video/hero-raft.mp4" poster="assets/video/hero-raft.jpg" muted loop playsinline autoplay preload="metadata"></video></div>
-        <div class="hero__reel" data-speed="-0.1"><video src="assets/video/hero-catamaran.mp4" poster="assets/video/hero-catamaran.jpg" muted loop playsinline autoplay preload="metadata"></video></div>
+      <div class="hero__reels">
+        <div class="hero__reel" data-speed="-0.06" data-play="0" role="button" tabindex="0" aria-label="Watch the jet car video with sound"><span class="sound-chip" aria-hidden="true">▶ Sound on</span><video src="assets/video/hero-jetcar.mp4" poster="assets/video/hero-jetcar.jpg" muted loop playsinline autoplay preload="metadata"></video></div>
+        <div class="hero__reel" data-speed="0.04" data-play="1" role="button" tabindex="0" aria-label="Watch the rafting video with sound"><span class="sound-chip" aria-hidden="true">▶ Sound on</span><video src="assets/video/hero-raft.mp4" poster="assets/video/hero-raft.jpg" muted loop playsinline autoplay preload="metadata"></video></div>
+        <div class="hero__reel" data-speed="-0.1" data-play="2" role="button" tabindex="0" aria-label="Watch the catamaran video with sound"><span class="sound-chip" aria-hidden="true">▶ Sound on</span><video src="assets/video/hero-catamaran.mp4" poster="assets/video/hero-catamaran.jpg" muted loop playsinline autoplay preload="metadata"></video></div>
       </div>
       <div class="hero__mobile" aria-hidden="true">
         <video data-src="assets/video/hero-mobile.mp4" poster="assets/video/hero-mobile.jpg" muted loop playsinline preload="none"></video>
@@ -79,6 +79,7 @@
           <a class="btn btn--gold" href="#book">Plan my trip
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
           <a class="btn btn--ghost" href="#island">Explore the island in 3D</a>
+          <button class="btn btn--ghost" type="button" data-play="0"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Watch the reels</button>
         </div>
       </div>
       <span class="hero__scroll" aria-hidden="true"></span>
@@ -154,13 +155,7 @@
         </div>
         <p class="reveal">Real days out with Nicki's guests. No stock footage, just Jamaica.</p>
       </div>
-      <div class="reels" id="reel-row">
-        <figure class="reel"><video data-src="assets/video/hero-jetcar.mp4" poster="assets/video/hero-jetcar.jpg" muted loop playsinline preload="none"></video><figcaption><span>Beach day</span>The jet car rolls into the sea</figcaption></figure>
-        <figure class="reel"><video data-src="assets/video/hero-raft.mp4" poster="assets/video/hero-raft.jpg" muted loop playsinline preload="none"></video><figcaption><span>River time</span>Bamboo rafts waiting</figcaption></figure>
-        <figure class="reel"><video data-src="assets/video/hero-catamaran.mp4" poster="assets/video/hero-catamaran.jpg" muted loop playsinline preload="none"></video><figcaption><span>Set sail</span>Catamaran on the north coast</figcaption></figure>
-        <figure class="reel"><video data-src="assets/video/boardwalk.mp4" poster="assets/video/boardwalk.jpg" muted loop playsinline preload="none"></video><figcaption><span>Sea views</span>Boardwalk out to the water</figcaption></figure>
-        <figure class="reel"><video data-src="assets/video/hero-raft2.mp4" poster="assets/video/hero-raft2.jpg" muted loop playsinline preload="none"></video><figcaption><span>The crew</span>Life vests on, let's go</figcaption></figure>
-      </div>
+      <div class="reels" id="reel-row" aria-label="Tour videos. Tap one to watch with sound"></div>
     </section>
 
     <!-- GUESTS -->
@@ -264,6 +259,15 @@
     <button class="lb-prev" type="button" aria-label="Previous photo">‹</button>
     <figure style="margin:0"><img alt=""><p></p></figure>
     <button class="lb-next" type="button" aria-label="Next photo">›</button>
+  </div>
+  <div class="player" id="player" role="dialog" aria-modal="true" aria-label="Video player">
+    <button class="player__close" type="button" aria-label="Close video">×</button>
+    <button class="player__nav player__nav--prev" type="button" aria-label="Previous video">‹</button>
+    <figure class="player__frame">
+      <video controls playsinline preload="none"></video>
+      <figcaption><span class="player__tag"></span><b class="player__title"></b><small class="player__count"></small></figcaption>
+    </figure>
+    <button class="player__nav player__nav--next" type="button" aria-label="Next video">›</button>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
