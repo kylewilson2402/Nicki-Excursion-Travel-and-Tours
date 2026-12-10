@@ -281,7 +281,8 @@ $('#trip-form').addEventListener('submit', (e) => {
   e.preventDefault();
   const date = d.value ? new Date(d.value + 'T12:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) : '';
   if (!trip.size && !$('#notes').value.trim()) { toast('Add at least one stop, or tell Nicki what you like'); sel.focus(); return; }
-  window.open(waLink([...trip], { date, guests, pickup: $('#pickup').value.trim(), notes: $('#notes').value.trim(), name: $('#name').value.trim() }), '_blank', 'noopener');
+  const a = Object.assign(document.createElement('a'), { href: waLink([...trip], { date, guests, pickup: $('#pickup').value.trim(), notes: $('#notes').value.trim(), name: $('#name').value.trim() }), target: '_blank', rel: 'noopener' });
+  document.body.append(a); a.click(); a.remove();
 });
 
 /* ---------------- footer ---------------- */
