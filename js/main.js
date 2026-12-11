@@ -151,7 +151,10 @@ $$('video').forEach((v) => {
 /* ---------------- trip state ---------------- */
 const trip = new Set();
 function loadTrip() { try { JSON.parse(localStorage.getItem('nicki-trip') || '[]').forEach((id) => PLACES.some((p) => p.id === id) && trip.add(id)); } catch { /* storage blocked */ } }
-function saveTrip() { try { localStorage.setItem('nicki-trip', JSON.stringify([...trip])); } catch { /* storage blocked */ } }
+function saveTrip() { try { localStorage.setItem('nicki-trip', JSON.stringify([...trip])); localStorage.setItem('nicki-custom', JSON.stringify(custom)); } catch { /* storage blocked */ } }
+/* custom stops typed in by the guest (any place in Jamaica) */
+let custom = [];
+try { custom = JSON.parse(localStorage.getItem('nicki-custom') || '[]').filter((x) => typeof x === 'string').slice(0, 12); } catch { /* storage blocked */ }
 loadTrip();
 function toggleTrip(id, force) {
   const on = force ?? !trip.has(id);
@@ -331,9 +334,26 @@ function renderTrip() {
   island?.setTrip?.([...trip]);
   const note = $('#route-note');
   if (note) { note.hidden = trip.size < 2; note.innerHTML = trip.size > 1 ? `<b>Your route:</b> ${[...trip].map((id) => esc(PLACES.find((p) => p.id === id).name)).join(' → ')}` : ''; }
-  $('#trip-stops').innerHTML = [...trip].map((id) => { const p = PLACES.find((x) => x.id === id); return `<button type="button" data-remove="${id}" aria-label="Remove ${esc(p.name)}">${esc(p.name)} <span aria-hidden="true">×</span></button>`; }).join('');
+  $('#trip-stops').innerHTML = [...trip].map((id) => { const p = PLACES.find((x) => x.id === id); return `<button type="button" data-remove="${id}" aria-label="Remove ${esc(p.name)}">${esc(p.name)} <span aria-hidden="true">×</span></button>`; }).join('') +
+    custom.map((c, i) => `<button type="button" class="is-custom" data-remove-custom="${i}" aria-label="Remove ${esc(c)}">${esc(c)} <span aria-hidden="true">×</span></button>`).join('');
 }
-$('#trip-stops').addEventListener('click', (e) => { const b = e.target.closest('[data-remove]'); if (b) toggleTrip(b.dataset.remove, false); });
+$('#trip-stops').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-remove]'); if (b) { toggleTrip(b.dataset.remove, false); return; }
+  const c = e.target.closest('[data-remove-custom]'); if (c) { custom.splice(+c.dataset.removeCustom, 1); saveTrip(); renderTrip(); toast('Removed from your trip'); }
+});
+const cInput = $('#custom-stop');
+function addCustom() {
+  const v = cInput.value.replace(/\s+/g, ' ').trim();
+  if (!v) { toast('Type a place first'); cInput.focus(); return; }
+  const known = PLACES.find((p) => p.name.toLowerCase() === v.toLowerCase());
+  if (known) { toggleTrip(known.id, true); }
+  else if (custom.some((c) => c.toLowerCase() === v.toLowerCase())) { toast('Already on your trip'); }
+  else if (custom.length >= 12) { toast('That is a lot of stops! Put the rest in your notes'); }
+  else { custom.push(v); saveTrip(); renderTrip(); toast(`${v} added to your trip`); }
+  cInput.value = ''; cInput.focus();
+}
+$('#custom-add').addEventListener('click', addCustom);
+cInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addCustom(); } });
 renderTrip();
 let guests = 2;
 $$('[data-step]').forEach((b) => b.addEventListener('click', () => { guests = Math.max(1, Math.min(40, guests + +b.dataset.step)); $('#guests-count').value = guests; $('#guests-count').textContent = guests; }));
@@ -342,7 +362,7 @@ const d = $('#date');
 $('#arr-date').addEventListener('change', (e) => { if (!d.value) d.value = e.target.value; $('#dep-date').min = e.target.value; });
 function waLink(ids, extra = {}) {
   const lines = ['Hi Nicki! I found you on your website and I would love to book a tour.'];
-  if (ids.length) lines.push('', 'Stops I am interested in:', ...ids.map((id) => `• ${PLACES.find((p) => p.id === id).name}`));
+  if (ids.length || extra.custom?.length) lines.push('', 'Stops I am interested in:', ...ids.map((id) => `• ${PLACES.find((p) => p.id === id).name}`), ...(extra.custom || []).map((c) => `• ${c} (my own request)`));
   if (extra.date) lines.push('', `Date: ${extra.date}`);
   if (extra.guests) lines.push(`Guests: ${extra.guests}`);
   if (extra.pickup) lines.push(`Staying at: ${extra.pickup}`);
@@ -355,7 +375,7 @@ $('#trip-form').addEventListener('submit', (e) => {
   e.preventDefault();
   const date = d.value ? new Date(d.value + 'T12:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) : '';
   const hasFlight = ['arr', 'dep'].some((k) => $(`#${k}-airport`).value || $(`#${k}-flight`).value.trim());
-  if (!trip.size && !hasFlight && !$('#notes').value.trim()) { toast('Add a stop or a flight, or tell Nicki what you need'); sel.focus(); return; }
+  if (!trip.size && !custom.length && !hasFlight && !$('#notes').value.trim()) { toast('Add a stop or a flight, or tell Nicki what you need'); sel.focus(); return; }
   const fmtD = (v) => (v ? new Date(v + 'T12:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : '');
   const fmtT = (v) => { if (!v) return ''; const [h, m] = v.split(':').map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
   const flights = [];
@@ -365,7 +385,7 @@ $('#trip-form').addEventListener('submit', (e) => {
     flights.push(`✈ ${title}: ${[al, fl].filter(Boolean).join(' ') || 'flight'}${ap ? ` ${k === 'arr' ? 'into' : 'from'} ${ap}` : ''}${fd ? `, ${fd}` : ''}${ft ? `, ${verb} ${ft}` : ''}`);
     if ($(`#${k}-transfer`).checked) flights.push(`   ${ask}`);
   });
-  const a = Object.assign(document.createElement('a'), { href: waLink([...trip], { date, guests, pickup: $('#pickup').value.trim(), notes: $('#notes').value.trim(), name: $('#name').value.trim(), flights }), target: '_blank', rel: 'noopener' });
+  const a = Object.assign(document.createElement('a'), { href: waLink([...trip], { date, guests, custom: [...custom], pickup: $('#pickup').value.trim(), notes: $('#notes').value.trim(), name: $('#name').value.trim(), flights }), target: '_blank', rel: 'noopener' });
   document.body.append(a); a.click(); a.remove();
 });
 
