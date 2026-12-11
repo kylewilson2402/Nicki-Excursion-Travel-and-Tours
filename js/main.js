@@ -270,6 +270,7 @@ chips.addEventListener('click', (e) => {
   $$('[data-r]', chips).forEach((x) => x.setAttribute('aria-pressed', x === b));
   island?.showRegion(b.dataset.r);
 });
+$('#sunset-toggle').addEventListener('click', (e) => { const b = e.currentTarget, on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); island?.setSunset?.(on); });
 $$('[data-zoom]').forEach((b) => b.addEventListener('click', () => island?.zoom(parseFloat(b.dataset.zoom))));
 if (matchMedia('(pointer: coarse)').matches) $('#island-hint').textContent = 'Two fingers to move the island · tap a pin';
 
@@ -280,7 +281,7 @@ const islandIO = new IntersectionObserver(async ([e]) => {
   const opts = { stage: $('#island-stage'), canvas: $('#island-canvas'), pinLayer: $('#island-pins'), places: PLACES, towns: TOWNS, regions: REGIONS, compass: $('.compass'), onSelect: (p) => setTimeout(() => openPlace(p.id, { fromMap: true }), reduce ? 0 : 900) };
   try {
     const mod = await import('./map3d.js');
-    if (webglOK()) island = await mod.createIsland(opts);
+    if (webglOK()) { island = await mod.createIsland(opts); island.setTrip([...trip]); renderTrip(); }
     else { const meta = await fetch('assets/map/meta.json').then((r) => r.json()); $('#island-canvas').remove(); island = mod.createFlatIsland({ ...opts, meta }); }
   } catch (err) {
     console.error(err);
@@ -327,19 +328,25 @@ Object.entries(REGIONS).forEach(([k, r]) => {
 });
 sel.addEventListener('change', () => { if (sel.value) { toggleTrip(sel.value, true); sel.value = ''; } });
 function renderTrip() {
+  island?.setTrip?.([...trip]);
+  const note = $('#route-note');
+  if (note) { note.hidden = trip.size < 2; note.innerHTML = trip.size > 1 ? `<b>Your route:</b> ${[...trip].map((id) => esc(PLACES.find((p) => p.id === id).name)).join(' → ')}` : ''; }
   $('#trip-stops').innerHTML = [...trip].map((id) => { const p = PLACES.find((x) => x.id === id); return `<button type="button" data-remove="${id}" aria-label="Remove ${esc(p.name)}">${esc(p.name)} <span aria-hidden="true">×</span></button>`; }).join('');
 }
 $('#trip-stops').addEventListener('click', (e) => { const b = e.target.closest('[data-remove]'); if (b) toggleTrip(b.dataset.remove, false); });
 renderTrip();
 let guests = 2;
 $$('[data-step]').forEach((b) => b.addEventListener('click', () => { guests = Math.max(1, Math.min(40, guests + +b.dataset.step)); $('#guests-count').value = guests; $('#guests-count').textContent = guests; }));
-const d = $('#date'); d.min = new Date().toISOString().slice(0, 10);
+const d = $('#date');
+{ const t = new Date(); const today = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; [d, $('#arr-date'), $('#dep-date')].forEach((x) => { x.min = today; }); }
+$('#arr-date').addEventListener('change', (e) => { if (!d.value) d.value = e.target.value; $('#dep-date').min = e.target.value; });
 function waLink(ids, extra = {}) {
   const lines = ['Hi Nicki! I found you on your website and I would love to book a tour.'];
   if (ids.length) lines.push('', 'Stops I am interested in:', ...ids.map((id) => `• ${PLACES.find((p) => p.id === id).name}`));
   if (extra.date) lines.push('', `Date: ${extra.date}`);
   if (extra.guests) lines.push(`Guests: ${extra.guests}`);
-  if (extra.pickup) lines.push(`Pickup: ${extra.pickup}`);
+  if (extra.pickup) lines.push(`Staying at: ${extra.pickup}`);
+  if (extra.flights?.length) lines.push('', ...extra.flights);
   if (extra.notes) lines.push('', `Notes: ${extra.notes}`);
   if (extra.name) lines.push('', `Thanks! ${extra.name}`);
   return `https://wa.me/${WA}?text=${encodeURIComponent(lines.join('\n'))}`;
@@ -347,8 +354,18 @@ function waLink(ids, extra = {}) {
 $('#trip-form').addEventListener('submit', (e) => {
   e.preventDefault();
   const date = d.value ? new Date(d.value + 'T12:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) : '';
-  if (!trip.size && !$('#notes').value.trim()) { toast('Add at least one stop, or tell Nicki what you like'); sel.focus(); return; }
-  const a = Object.assign(document.createElement('a'), { href: waLink([...trip], { date, guests, pickup: $('#pickup').value.trim(), notes: $('#notes').value.trim(), name: $('#name').value.trim() }), target: '_blank', rel: 'noopener' });
+  const hasFlight = ['arr', 'dep'].some((k) => $(`#${k}-airport`).value || $(`#${k}-flight`).value.trim());
+  if (!trip.size && !hasFlight && !$('#notes').value.trim()) { toast('Add a stop or a flight, or tell Nicki what you need'); sel.focus(); return; }
+  const fmtD = (v) => (v ? new Date(v + 'T12:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : '');
+  const fmtT = (v) => { if (!v) return ''; const [h, m] = v.split(':').map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
+  const flights = [];
+  [['arr', 'Arriving', 'lands', 'Please pick us up from the airport'], ['dep', 'Departing', 'takes off', 'Please drop us at the airport']].forEach(([k, title, verb, ask]) => {
+    const ap = $(`#${k}-airport`).value, al = $(`#${k}-airline`).value.trim(), fl = $(`#${k}-flight`).value.trim().toUpperCase(), fd = fmtD($(`#${k}-date`).value), ft = fmtT($(`#${k}-time`).value);
+    if (!(ap || al || fl || fd || ft)) return;
+    flights.push(`✈ ${title}: ${[al, fl].filter(Boolean).join(' ') || 'flight'}${ap ? ` ${k === 'arr' ? 'into' : 'from'} ${ap}` : ''}${fd ? `, ${fd}` : ''}${ft ? `, ${verb} ${ft}` : ''}`);
+    if ($(`#${k}-transfer`).checked) flights.push(`   ${ask}`);
+  });
+  const a = Object.assign(document.createElement('a'), { href: waLink([...trip], { date, guests, pickup: $('#pickup').value.trim(), notes: $('#notes').value.trim(), name: $('#name').value.trim(), flights }), target: '_blank', rel: 'noopener' });
   document.body.append(a); a.click(); a.remove();
 });
 

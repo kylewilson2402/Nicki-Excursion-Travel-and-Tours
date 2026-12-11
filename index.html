@@ -126,6 +126,8 @@
         <div class="island__pins" id="island-pins"></div>
         <div class="island__hud" role="group" aria-label="Fly to a region" id="region-chips"></div>
         <div class="island__hint" id="island-hint">Drag to spin · scroll to zoom · tap a pin</div>
+        <button class="chip chip--sun" type="button" id="sunset-toggle" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 18h16M7 14a5 5 0 0 1 10 0M12 4v3M4.9 7.9l2.1 2.1M19.1 7.9 17 10"/></svg>Sunset</button>
+        <p class="route-note" id="route-note" hidden></p>
         <div class="zoom-btns"><button type="button" data-zoom="0.7" aria-label="Zoom in">+</button><button type="button" data-zoom="1.4" aria-label="Zoom out">−</button></div>
         <div class="compass" aria-hidden="true"><span>N</span></div>
       </div>
@@ -201,7 +203,43 @@
               <div class="stepper"><button type="button" data-step="-1" aria-label="Fewer guests">−</button><output id="guests-count" aria-live="polite">2</output><button type="button" data-step="1" aria-label="More guests">+</button></div>
             </div>
           </div>
-          <div class="field"><label for="pickup">Pickup</label><input id="pickup" name="pickup" placeholder="Hotel name, or airport (MBJ / KIN) and flight time" autocomplete="off"></div>
+          <div class="field"><label for="pickup">Where are you staying?</label><input id="pickup" name="pickup" placeholder="Hotel, villa or cruise ship" autocomplete="off"></div>
+          <fieldset class="flights">
+            <legend>Your flights <small>so Nicki can meet you at the airport</small></legend>
+          <details class="flight" open>
+            <summary><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>Arrival flight<span class="flight__hint">optional</span></summary>
+            <div class="flight__body">
+              <div class="field-row">
+                <div class="field"><label for="arr-airport">Airport</label>
+                  <select id="arr-airport"><option value="">Choose airport</option><option value="MBJ">Montego Bay (MBJ) · Sangster Intl</option><option value="KIN">Kingston (KIN) · Norman Manley Intl</option><option value="OCJ">Ocho Rios (OCJ) · Ian Fleming Intl</option><option value="Other">Other</option></select></div>
+                <div class="field"><label for="arr-airline">Airline</label><input id="arr-airline" list="airlines" placeholder="e.g. JetBlue" autocomplete="off"></div>
+              </div>
+              <div class="field-row field-row--3">
+                <div class="field"><label for="arr-flight">Flight no.</label><input id="arr-flight" placeholder="e.g. B6 857" autocomplete="off" autocapitalize="characters" maxlength="8"></div>
+                <div class="field"><label for="arr-date">Date</label><input type="date" id="arr-date"></div>
+                <div class="field"><label for="arr-time">Lands at</label><input type="time" id="arr-time"></div>
+              </div>
+              <label class="check"><input type="checkbox" id="arr-transfer" checked><span>Pick me up from the airport</span></label>
+            </div>
+          </details>
+          <details class="flight" >
+            <summary><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>Departure flight<span class="flight__hint">optional</span></summary>
+            <div class="flight__body">
+              <div class="field-row">
+                <div class="field"><label for="dep-airport">Airport</label>
+                  <select id="dep-airport"><option value="">Choose airport</option><option value="MBJ">Montego Bay (MBJ) · Sangster Intl</option><option value="KIN">Kingston (KIN) · Norman Manley Intl</option><option value="OCJ">Ocho Rios (OCJ) · Ian Fleming Intl</option><option value="Other">Other</option></select></div>
+                <div class="field"><label for="dep-airline">Airline</label><input id="dep-airline" list="airlines" placeholder="e.g. JetBlue" autocomplete="off"></div>
+              </div>
+              <div class="field-row field-row--3">
+                <div class="field"><label for="dep-flight">Flight no.</label><input id="dep-flight" placeholder="e.g. B6 857" autocomplete="off" autocapitalize="characters" maxlength="8"></div>
+                <div class="field"><label for="dep-date">Date</label><input type="date" id="dep-date"></div>
+                <div class="field"><label for="dep-time">Takes off at</label><input type="time" id="dep-time"></div>
+              </div>
+              <label class="check"><input type="checkbox" id="dep-transfer" checked><span>Drop me at the airport for my flight</span></label>
+            </div>
+          </details>
+            <datalist id="airlines"><option value="American Airlines"><option value="JetBlue"><option value="Delta"><option value="United"><option value="Southwest"><option value="Spirit"><option value="Frontier"><option value="Caribbean Airlines"><option value="Air Canada"><option value="WestJet"><option value="Sunwing"><option value="British Airways"><option value="Virgin Atlantic"><option value="Alaska Airlines"><option value="Copa Airlines"><option value="InterCaribbean"></datalist>
+          </fieldset>
           <div class="field"><label for="name">Your name</label><input id="name" name="name" autocomplete="name" placeholder="So Nicki knows who's coming"></div>
           <div class="field"><label for="notes">Anything else?</label><textarea id="notes" name="notes" placeholder="Kids' ages, a birthday, mobility needs, foods you love…"></textarea></div>
           <button class="btn btn--wa" type="submit"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Z"/></svg>Send my trip on WhatsApp</button>
